@@ -1,0 +1,44 @@
+def htx(T, X):
+    # X es una lista de listas: [[x1, x2], [y1, y2]]
+    # T es una lista de listas (matriz de transformación)
+    
+    num_puntos = len(X[0])
+    dim_original = len(X)
+    
+    # 1. Convertir a coordenadas homogéneas (añadir fila de unos)
+    # Creamos una copia de X y añadimos una fila de 1.0
+    X_homo = [fila[:] for fila in X]
+    X_homo.append([1.0] * num_puntos)
+    
+    # 2. Aplicar la transformación (Multiplicación de matrices Y = T * X_homo)
+    rows_T = len(T)
+    cols_T = len(T[0])
+    Y = [[0.0] * num_puntos for _ in range(rows_T)]
+    
+    for i in range(rows_T):
+        for j in range(num_puntos):
+            for k in range(cols_T):
+                Y[i][j] += T[i][k] * X_homo[k][j]
+    
+    # 3. División de perspectiva (Normalización)
+    nr = len(Y)
+    for j in range(num_puntos):
+        divisor = Y[nr-1][j]
+        for i in range(nr):
+            Y[i][j] /= divisor
+            
+    # 4. Eliminar la última fila (trailing ones)
+    return Y[:-1]
+
+# --- Ejemplo de prueba ---
+# Matriz de traslación 3x3 (mueve x+5, y+10)
+T = [[1, 0, 5],
+     [0, 1, 10],
+     [0, 0, 1]]
+
+# Punto (x=1, y=2)
+puntos = [[1], 
+          [2]]
+
+resultado = htx(T, puntos)
+print("Resultado:", resultado)
